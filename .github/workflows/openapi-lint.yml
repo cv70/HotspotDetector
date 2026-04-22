@@ -1,0 +1,28 @@
+name: OpenAPI Lint
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'openapi/**'
+  pull_request:
+    paths:
+      - 'openapi/**'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Lint OpenAPI spec
+        run: spectral lint openapi/openapi.yaml

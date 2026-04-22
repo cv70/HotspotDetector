@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: HotspotDetector API
+  description: 热点话题检测系统API
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@hotspotdetector.com
+
+servers:
+  - url: https://api.hotspotdetector.com/api/v1
+    description: Production Server
+  - url: https://staging-api.hotspotdetector.com/api/v1
+    description: Staging Server
+  - url: http://localhost:8888/api/v1
+    description: Development Server
+
+tags:
+  - name: topics
+    description: 话题相关操作
+  - name: trends
+    description: 趋势分析相关操作
+  - name: alerts
+    description: 预警相关操作
+  - name: sources
+    description: 数据源相关操作
+
+paths:
+  /topics:
+    post:
+      tags:
+        - topics
+      summary: 创建话题
+      description: 创建一个新的话题
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTopicReq'
+      responses:
+        '200':
+          description: 话题创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: 请求参数错误
+
+  /topics/{topic_id}:
+    get:
+      tags:
+        - topics
+      summary: 获取话题详情
+      description: 根据话题ID获取话题详情
+      parameters:
+        - name: topic_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /topics/search:
+    post:
+      tags:
+        - topics
+      summary: 搜索话题
+      description: 根据条件搜索话题
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchTopicReq'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /topics/hotspots:
+    get:
+      tags:
+        - topics
+      summary: 获取热点话题
+      description: 获取当前热点话题列表
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: window
+          in: query
+          schema:
+            type: string
+            enum: [1h, 6h, 24h]
+            default: 24h
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+components:
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 响应状态码
+        message:
+          type: string
+          description: 响应消息
+        data:
+          type: object
+          description: 响应数据
+        request_id:
+          type: string
+          description: 请求ID
+        timestamp:
+          type: integer
+          description: 时间戳
+
+    CreateTopicReq:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          description: 话题标题
+        description:
+          type: string
+          description: 话题描述
+        keywords:
+          type: array
+          items:
+            type: string
+          description: 关键词列表
+        category:
+          type: string
+          description: 分类ID
+        tags:
+          type: array
+          items:
+            type: string
+          description: 标签列表
+        sources:
+          type: array
+          items:
+            type: string
+          description: 数据源列表
+
+    SearchTopicReq:
+      type: object
+      properties:
+        query:
+          type: string
+          description: 搜索关键词
+        category:
+          type: string
+          description: 分类ID
+        sources:
+          type: array
+          items:
+            type: string
+          description: 数据源列表
+        status:
+          type: string
+          description: 状态
+        hotness_min:
+          type: number
+          description: 最小热度
+        start_time:
+          type: string
+          format: date-time
+          description: 开始时间
+        end_time:
+          type: string
+          format: date-time
+          description: 结束时间
+        page:
+          type: integer
+          default: 1
+          description: 页码
+        limit:
+          type: integer
+          default: 20
+          description: 每页数量
+        sort:
+          type: string
+          default: hotness
+          description: 排序字段
+        order:
+          type: string
+          enum: [asc, desc]
+          default: desc
+          description: 排序方向

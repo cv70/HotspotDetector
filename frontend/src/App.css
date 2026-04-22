@@ -1,0 +1,16 @@
+.App {
+  min-height: 100vh;
+}
+
+h1 {
+  margin-bottom: 24px;
+}
+
+.ant-layout-sider {
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+}
+
+.ant-layout-header h2 {
+  margin: 0;
+  font-size: 20px;
+}

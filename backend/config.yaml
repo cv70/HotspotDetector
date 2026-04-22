@@ -1,0 +1,40 @@
+server:
+  host: "0.0.0.0"
+  port: 8888
+
+database:
+  url: "postgresql://localhost/hotspot_detector"
+  max_connections: 100
+  min_connections: 10
+
+scylla:
+  nodes:
+    - "localhost:9042"
+  keyspace: "hotspot_detector"
+
+qdrant:
+  url: "http://localhost:6334"
+  collection_name: "topic_vectors"
+
+collection:
+  topics:
+    vector_size: 768
+    distance: "Cosine"
+
+alert:
+  channels:
+    email:
+      enabled: true
+      smtp_host: "smtp.example.com"
+      smtp_port: 587
+    dingtalk:
+      enabled: false
+      webhook_url: ""
+
+rate_limit:
+  enabled: true
+  requests_per_minute: 100
+
+logging:
+  level: "info"
+  format: "json"

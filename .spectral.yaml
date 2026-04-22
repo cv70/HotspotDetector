@@ -1,0 +1,7 @@
+extends: spectral:oas
+rules:
+  operation-operationId: off
+  operation-tags: off
+  info-contact: off
+  info-description: warn
+  no-ambiguous-paths: warn

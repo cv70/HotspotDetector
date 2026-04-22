@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hotspot-detector-db
+    environment:
+      POSTGRES_DB: hotspot_detector
+      POSTGRES_USER: hotspot
+      POSTGRES_PASSWORD: hotspot_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotspot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: hotspot-detector-vector
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  scylla:
+    image: scylladb/scylla:5.4.0
+    container_name: hotspot-detector-scylla
+    ports:
+      - "9042:9042"
+    command:
+      - --alternator-address=0.0.0.0
+      - --broadcast-rpc-address=scylla
+      - --broadcast-address=scylla
+      - --developer-mode=1
+    volumes:
+      - scylla_data:/var/lib/scylla
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool -h localhost statusbinary"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hotspot-detector-backend
+    ports:
+      - "8888:8888"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      scylla:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://hotspot:hotspot_pass@postgres:5432/hotspot_detector
+      QDRANT_URL: http://qdrant:6334
+    volumes:
+      - ./backend/config.yaml:/app/config.yaml
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: hotspot-detector-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  scylla_data:
